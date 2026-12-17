@@ -184,6 +184,43 @@ export async function updateUserRole(clerkId: string, newRole: string) {
   };
 }
 
+// Seuls firstname et phone sont modifiables ici : ce sont les deux SEULS
+// champs du modèle User que l'utilisateur saisit lui-même (le reste -- role,
+// clerkId, avatar -- n'a pas de formulaire d'édition côté mobile/web
+// aujourd'hui). `undefined` = champ non envoyé, on ne le touche pas ;
+// `data.phone` vide est accepté (retire le numéro), contrairement à
+// firstname qui ne peut pas être vidé.
+export async function updateUserProfile(clerkId: string, data: { firstname?: string; phone?: string }) {
+  if (!clerkId) {
+    throw new Error("clerkId requis.");
+  }
+
+  const updateData: { firstname?: string; phone?: string | null } = {};
+
+  if (data.firstname !== undefined) {
+    const trimmed = data.firstname.trim();
+    if (!trimmed) {
+      throw new Error("Le prénom ne peut pas être vide.");
+    }
+    updateData.firstname = trimmed;
+  }
+
+  if (data.phone !== undefined) {
+    updateData.phone = data.phone.trim() || null;
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    throw new Error("Aucune donnée à mettre à jour.");
+  }
+
+  const user = await prisma.user.findUnique({ where: { clerkId } });
+  if (!user) {
+    throw new Error("Utilisateur non trouvé.");
+  }
+
+  return prisma.user.update({ where: { clerkId }, data: updateData });
+}
+
 // export async function signIn(dto: SignInDto) {
 //     const { email, password } = dto;
 //      //Vérification des champs requis
