@@ -1,6 +1,6 @@
 import { Request, Response, Router } from "express";
 import { prisma } from "../utils/db";
-import { signInController, signUpController, updateUserRoleController } from "../controllers/auth.controllers";
+import { signInController, signUpController, updateUserRoleController, updateUserProfileController } from "../controllers/auth.controllers";
 import { requireAuth } from "@clerk/express";
 import { sendSuccess, sendError } from "../utils/apiResponse";
 
@@ -89,6 +89,44 @@ userRouter.post('/signin', signInController)
  *               $ref: '#/components/schemas/ApiError'
  */
 userRouter.put('/update-role', requireAuth(), updateUserRoleController)
+
+/**
+ * @openapi
+ * /auth/update-profile:
+ *   put:
+ *     summary: Modifier son propre profil (prénom et/ou téléphone)
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [clerkId]
+ *             properties:
+ *               clerkId:
+ *                 type: string
+ *               firstname:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Profil mis à jour
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiSuccess'
+ *       403:
+ *         description: Ne peut modifier que son propre profil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiError'
+ */
+userRouter.put('/update-profile', requireAuth(), updateUserProfileController)
 
 /**
  * @openapi
